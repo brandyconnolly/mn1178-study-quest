@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MN1178 Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --bg2: #111827;
+  --bg3: #1a2236;
+  --surface: #1e293b;
+  --border: #2d3a4f;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --gold: #f59e0b;
+  --gold-dim: #92610a;
+  --green: #10b981;
+  --green-dim: #065f46;
+  --blue: #3b82f6;
+  --blue-dim: #1e3a5f;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --cyan: #06b6d4;
+  --font-display: 'Sora', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── LAYOUT ── */
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 100px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+.header {
+  text-align: center;
+  padding: 32px 0 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--gold), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 4px;
+}
+
+.header .subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text3);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.stat-card .stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-card .stat-label {
+  font-size: 0.65rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+.stat-xp .stat-value { color: var(--gold); }
+.stat-streak .stat-value { color: var(--green); }
+.stat-done .stat-value { color: var(--cyan); }
+
+/* ── XP BAR ── */
+.xp-bar-container {
+  margin-bottom: 24px;
+}
+
+.xp-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text3);
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+}
+
+.xp-bar-track {
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--cyan));
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+/* ── NAVIGATION TABS ── */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.nav-tab {
+  flex: 1;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text3);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.nav-tab:hover:not(.active) {
+  color: var(--text2);
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── TOPIC PICKER ── */
+.topic-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.topic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.topic-card:hover {
+  border-color: var(--gold-dim);
+  transform: translateY(-1px);
+}
+
+.topic-card.completed {
+  border-color: var(--green-dim);
+}
+
+.topic-card .topic-chapter {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.topic-card .topic-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.topic-card .topic-detail {
+  font-size: 0.75rem;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.topic-card .topic-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+}
+
+.topic-badge.done {
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+.topic-badge.todo {
+  background: var(--bg3);
+  color: var(--text3);
+}
+
+/* ── DEAE TRAINER ── */
+.deae-prompt {
+  background: linear-gradient(135deg, var(--bg3), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 20px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.deae-prompt .prompt-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+
+.deae-prompt .prompt-concept {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.deae-prompt .prompt-hint {
+  font-size: 0.75rem;
+  color: var(--text2);
+}
+
+.deae-steps {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.deae-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  transition: border-color 0.3s;
+}
+
+.deae-step.active-step {
+  border-color: var(--gold-dim);
+}
+
+.deae-step .step-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.step-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.step-d .step-letter { background: var(--blue-dim); color: var(--blue); }
+.step-e1 .step-letter { background: var(--purple); color: #fff; opacity: 0.8; }
+.step-a .step-letter { background: var(--gold-dim); color: var(--gold); }
+.step-e2 .step-letter { background: var(--green-dim); color: var(--green); }
+
+.step-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.step-guide {
+  font-size: 0.7rem;
+  color: var(--text3);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.deae-step textarea {
+  width: 100%;
+  min-height: 80px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  padding: 12px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.deae-step textarea:focus {
+  outline: none;
+  border-color: var(--gold-dim);
+}
+
+.deae-step textarea::placeholder {
+  color: var(--text3);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold), #d97706);
+  color: #000;
+}
+
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(245,158,11,0.3); }
+
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn-secondary:hover { border-color: var(--text3); }
+
+.btn-back {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 10px 20px;
+  width: auto;
+  margin-bottom: 16px;
+}
+
+/* ── MODEL ANSWER REVEAL ── */
+.model-answer {
+  display: none;
+  margin-top: 20px;
+}
+
+.model-answer.visible { display: block; }
+
+.model-section {
+  background: var(--bg3);
+  border-left: 3px solid;
+  border-radius: 0 10px 10px 0;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.model-section.model-d { border-color: var(--blue); }
+.model-section.model-e { border-color: var(--purple); }
+.model-section.model-a { border-color: var(--gold); }
+.model-section.model-ex { border-color: var(--green); }
+
+.model-section .model-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 6px;
+  opacity: 0.7;
+}
+
+.model-d .model-label { color: var(--blue); }
+.model-e .model-label { color: var(--purple); }
+.model-a .model-label { color: var(--gold); }
+.model-ex .model-label { color: var(--green); }
+
+.model-section p {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--text2);
+}
+
+/* ── SELF SCORE ── */
+.self-score {
+  display: none;
+  margin-top: 20px;
+}
+
+.self-score.visible { display: block; }
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.score-row:last-child { border: none; }
+
+.score-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.score-buttons {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+
+.score-btn {
+  flex: 1;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.score-btn:hover { border-color: var(--text3); }
+.score-btn.selected { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+/* ── PROGRESS SCREEN ── */
+.progress-list { display: grid; gap: 8px; }
+
+.progress-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.progress-item .p-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.progress-item.p-done .p-icon { background: var(--green-dim); color: var(--green); }
+.progress-item.p-todo .p-icon { background: var(--bg3); color: var(--text3); }
+
+.progress-item .p-text {
+  flex: 1;
+}
+
+.progress-item .p-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.progress-item .p-score {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.progress-item .p-stars {
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+}
+
+/* ── SECTION HEADERS ── */
+.section-header {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-sub {
+  font-size: 0.7rem;
+  color: var(--text3);
+  font-weight: 400;
+  display: block;
+  margin-top: 4px;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--green);
+  color: #000;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  z-index: 100;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 30px rgba(16,185,129,0.4);
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .app { padding: 12px 12px 80px; }
+  .header h1 { font-size: 1.3rem; }
+  .deae-prompt .prompt-concept { font-size: 1.1rem; }
+  .stats-bar { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stat-card { padding: 10px 8px; }
+  .stat-card .stat-value { font-size: 1.2rem; }
+  .score-btn { font-size: 0.58rem; padding: 6px 2px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>MN1178 Study Quest</h1>
+    <div class="subtitle">Phase 1 · DEAE Trainer · Strategy Ch 1–2</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-card stat-xp">
+      <div class="stat-value" id="totalXp">0</div>
+      <div class="stat-label">Total XP</div>
+    </div>
+    <div class="stat-card stat-streak">
+      <div class="stat-value" id="streak">0</div>
+      <div class="stat-label">Day Streak</div>
+    </div>
+    <div class="stat-card stat-done">
+      <div class="stat-value" id="doneCount">0/15</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+
+  <!-- XP BAR -->
+  <div class="xp-bar-container">
+    <div class="xp-bar-label">
+      <span id="levelLabel">Level 1 — Novice</span>
+      <span id="xpToNext">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-track">
+      <div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-screen="topics">Topics</button>
+    <button class="nav-tab" data-screen="progress">Progress</button>
+  </div>
+
+  <!-- ═══ TOPIC LIST SCREEN ═══ -->
+  <div class="screen active" id="screen-topics">
+    <div class="section-header">
+      Choose a Concept to Drill
+      <span class="section-sub">Write your own DEAE, then compare to the textbook model answer</span>
+    </div>
+    <div class="topic-grid" id="topicGrid"></div>
+  </div>
+
+  <!-- ═══ DEAE TRAINER SCREEN ═══ -->
+  <div class="screen" id="screen-deae">
+    <button class="btn btn-back" id="btnBack">← Back to Topics</button>
+
+    <div class="deae-prompt">
+      <div class="prompt-label">DEAE Challenge</div>
+      <div class="prompt-concept" id="conceptName"></div>
+      <div class="prompt-hint" id="conceptHint"></div>
+    </div>
+
+    <div class="deae-steps">
+      <div class="deae-step step-d active-step">
+        <div class="step-header">
+          <div class="step-letter">D</div>
+          <div class="step-title">Define</div>
+        </div>
+        <div class="step-guide">What is it? One clear sentence. The examiner gives marks just for this.</div>
+        <textarea id="userD" placeholder="Write your definition here..."></textarea>
+      </div>
+
+      <div class="deae-step step-e1">
+        <div class="step-header">
+          <div class="step-letter">E</div>
+          <div class="step-title">Explain</div>
+        </div>
+        <div class="step-guide">How does it work? Why does it matter? 1–2 sentences with detail.</div>
+        <textarea id="userE" placeholder="Write your explanation here..."></textarea>
+      </div>
+
+      <div class="deae-step step-a">
+        <div class="step-header">
+          <div class="step-letter">A</div>
+          <div class="step-title">Assess</div>
+        </div>
+        <div class="step-guide">Is it useful? When does it fail? What are the limitations or debates? 1–2 sentences.</div>
+        <textarea id="userA" placeholder="Write your assessment here..."></textarea>
+      </div>
+
+      <div class="deae-step step-e2">
+        <div class="step-header">
+          <div class="step-letter">E</div>
+          <div class="step-title">Example</div>
+        </div>
+        <div class="step-guide">Give a real-world illustration. Company name + what happened + link to concept.</div>
+        <textarea id="userEx" placeholder="Write your example here..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnReveal">Reveal Model Answer</button>
+
+    <!-- MODEL ANSWER -->
+    <div class="model-answer" id="modelAnswer">
+      <div class="section-header" style="margin-top:8px;">
+        Model Answer (from Willcocks)
+        <span class="section-sub">Compare your response — did you hit these points?</span>
+      </div>
+      <div class="model-section model-d">
+        <div class="model-label">Define</div>
+        <p id="modelD"></p>
+      </div>
+      <div class="model-section model-e">
+        <div class="model-label">Explain</div>
+        <p id="modelE"></p>
+      </div>
+      <div class="model-section model-a">
+        <div class="model-label">Assess</div>
+        <p id="modelA"></p>
+      </div>
+      <div class="model-section model-ex">
+        <div class="model-label">Example</div>
+        <p id="modelEx"></p>
+      </div>
+
+      <div style="margin-top:20px;">
+        <button class="btn btn-secondary" id="btnScore">Rate My Answer</button>
+      </div>
+    </div>
+
+    <!-- SELF SCORE -->
+    <div class="self-score" id="selfScore">
+      <div class="section-header" style="margin-top:8px;">
+        How did you do?
+        <span class="section-sub">Be honest — this is how you improve</span>
+      </div>
+
+      <div class="score-row">
+        <div class="score-label" style="color:var(--blue)">Define</div>
+        <div class="score-buttons" data-cat="d">
+          <button class="score-btn" data-val="0">Missed</button>
+          <button class="score-btn" data-val="1">Partial</button>
+          <button class="score-btn" data-val="2">Nailed it</button>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-label" style="color:var(--purple)">Explain</div>
+        <div class="score-buttons" data-cat="e">
+          <button class="score-btn" data-val="0">Missed</button>
+          <button class="score-btn" data-val="1">Partial</button>
+          <button class="score-btn" data-val="2">Nailed it</button>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-label" style="color:var(--gold)">Assess</div>
+        <div class="score-buttons" data-cat="a">
+          <button class="score-btn" data-val="0">Missed</button>
+          <button class="score-btn" data-val="1">Partial</button>
+          <button class="score-btn" data-val="2">Nailed it</button>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-label" style="color:var(--green)">Example</div>
+        <div class="score-buttons" data-cat="ex">
+          <button class="score-btn" data-val="0">Missed</button>
+          <button class="score-btn" data-val="1">Partial</button>
+          <button class="score-btn" data-val="2">Nailed it</button>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" id="btnSubmitScore">Save Score & Earn XP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PROGRESS SCREEN ═══ -->
+  <div class="screen" id="screen-progress">
+    <div class="section-header">
+      Your Progress
+      <span class="section-sub">Each concept scored out of 8 (2 per DEAE element)</span>
+    </div>
+    <div class="progress-list" id="progressList"></div>
+    <div style="margin-top:20px;">
+      <button class="btn btn-secondary" id="btnReset">Reset All Progress</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  📚 DEAE CONTENT — STRATEGY CH 1 & 2 (WILLCOCKS 2021)
+//
+//  TO ADD NEW CONCEPTS: Just copy the template below and paste
+//  a new object into this array. That's it — the app handles
+//  the rest automatically.
+//
+//  TEMPLATE:
+//  {
+//    id: "unique-id",
+//    concept: "Concept Name",
+//    chapter: "Strategy Ch X",
+//    hint: "Short hint or question framing",
+//    model: {
+//      d: "Model DEFINE answer",
+//      e: "Model EXPLAIN answer",
+//      a: "Model ASSESS answer",
+//      ex: "Model EXAMPLE answer"
+//    }
+//  },
+// ═══════════════════════════════════════════════════════════════
+
+const CONCEPTS = [
+  {
+    id: "globalisation-markets",
+    concept: "Globalisation of Markets",
+    chapter: "Strategy Ch 1",
+    hint: "What does it mean for markets to globalise?",
+    model: {
+      d: "The globalisation of markets refers to the merging of historically distinct and separate national markets into one huge global marketplace, as trade barriers fall and consumer preferences converge (Willcocks, 2021a, p.14).",
+      e: "As barriers between countries have fallen, companies like IKEA, Samsung, and Coca-Cola have been able to sell products to a global market where consumers are increasingly alike. However, this does not mean all consumers are the same — important differences between national markets persist, challenging firms to develop different marketing strategies.",
+      a: "While global brands suggest convergence, the globalisation of markets can be overstated. Ghemawat (2001) argues firms consistently overestimate the attractiveness of foreign markets and underestimate cultural, administrative, and geographic 'distance'. National markets remain very relevant, and firms treating all markets the same invariably learn the limits of this approach.",
+      ex: "Coca-Cola attempted to replace Inca Kola (the national beverage of Peru) with its own US-branded cola. This triggered mass public demonstrations until Inca Kola was returned to shelves — illustrating that even the world's largest brand cannot simply impose global uniformity on local markets."
+    }
+  },
+  {
+    id: "globalisation-production",
+    concept: "Globalisation of Production",
+    chapter: "Strategy Ch 1",
+    hint: "Why do firms source goods and services from around the globe?",
+    model: {
+      d: "The globalisation of production refers to the sourcing of goods and services from locations around the globe to take advantage of national differences in the cost and quality of factors of production such as land, labour, and capital (Willcocks, 2021a, p.14).",
+      e: "By producing in the optimal location, firms can better compete against rivals. This strategy exploits different factor endowments across countries — for example, lower wage costs in one country or superior technical skills in another — to create products more efficiently than purely domestic production would allow.",
+      a: "While cost savings can be significant, globalised production creates supply chain vulnerabilities and dependency. The 2020 pandemic exposed how disruption in one region can halt production worldwide. There is a growing trend toward reshoring and 'slowbalisation' as firms balance cost efficiency against supply chain resilience (Willcocks, 2021a).",
+      ex: "Boeing outsourced approximately 65% of its 787 Dreamliner manufacture to foreign companies, believing this would let it use the best suppliers globally. However, the strategy created massive coordination challenges and production delays, illustrating both the potential and the risks of globalised production."
+    }
+  },
+  {
+    id: "fdi",
+    concept: "Foreign Direct Investment (FDI)",
+    chapter: "Strategy Ch 1",
+    hint: "What is FDI and why has it been rising?",
+    model: {
+      d: "Foreign direct investment (FDI) occurs when a firm invests resources in business activities outside its home country, establishing ownership or control of productive assets abroad (Willcocks, 2021a, p.13).",
+      e: "FDI has risen dramatically since the 1970s, from average yearly outflows of US$14 billion in 1970 to US$1.45 trillion in 2016. The global stock of FDI reached about US$27 trillion by 2016. Developing nations, particularly China (receiving a record US$249.8 billion in 2016), have become increasingly important destinations for FDI, reflecting the internationalisation of company operations.",
+      a: "While FDI can boost host country economies through capital, technology transfer, and employment, critics argue it can also create dependency and expose countries to external economic shocks. FDI flows have slowed in recent years as part of 'slowbalisation', and the 2020 crisis further reduced cross-border investment. Countries must weigh the benefits of openness against risks of over-reliance on foreign capital.",
+      ex: "By 2017, more than 80,000 multinational enterprises had over 800,000 affiliates in foreign markets, employing 75 million people, generating US$36 trillion in sales, and contributing over 11% of global GDP — demonstrating the sheer scale of FDI in the modern economy."
+    }
+  },
+  {
+    id: "mne",
+    concept: "Multinational Enterprise (MNE)",
+    chapter: "Strategy Ch 1",
+    hint: "What defines an MNE and how has the landscape changed?",
+    model: {
+      d: "A multinational enterprise (MNE) is any business that has productive activities in two or more countries (Willcocks, 2021a, p.19).",
+      e: "Since the 1960s, two important trends have emerged. First, a decline in the dominance of US multinationals — by 2017, only 540 of the top 2,000 global firms were US-based, down 236 firms in 15 years. Second, the growth of 'mini-multinationals' — small firms that, thanks to internet technologies, can generate significant international revenues.",
+      a: "MNE profitability has actually declined: profits of the top 700 multinationals in developed economies dropped 25% between 2012 and 2017, with ROE at just 8%. International sales and profits are now inferior to domestic returns for many firms. The advantages of global scale and arbitrage have worn away, and protectionist policies have tightened. For many non-tech firms, global reach has become a burden rather than an advantage (Willcocks, 2021a).",
+      ex: "G.W. Barth, a German company with just 70 employees, holds 70% of the global market for cocoa bean roasting machinery — demonstrating that MNEs need not be giants, and that small 'mini-multinationals' can dominate global niches."
+    }
+  },
+  {
+    id: "slowbalisation",
+    concept: "Slowbalisation",
+    chapter: "Strategy Ch 1",
+    hint: "What is slowbalisation and what evidence supports it?",
+    model: {
+      d: "Slowbalisation describes the slowing pace of globalisation since approximately 2010–12, characterised by trade becoming more regional, supply chains shortening, and a rise in protectionist policies (Willcocks, 2021a, p.17).",
+      e: "Evidence includes: multinational cross-border investment falling 10–15% in 2016; the share of trade from cross-border supply chains stagnating since 2007; and multinational profits declining 25% between 2012–2017. Countries have become more protectionist, while global companies have tended to shrink back to domestic or regional bases.",
+      a: "Slowbalisation is not a reversal to pre-globalisation — world trade is still enormous. But it challenges the assumption that globalisation will continue accelerating indefinitely. Ghemawat (2017) describes this as 'turbulence' with 'robust regularities', suggesting a more complex picture than simple de-globalisation. The 2020 pandemic may have accelerated this trend further.",
+      ex: "Between 2001 and 2015, Chinese subsidies and currency manipulation contributed significantly to the growth in the USA–China trade deficit, leading to an estimated 3.4 million American jobs being lost — fuelling protectionist sentiment and contributing to the slowbalisation trend."
+    }
+  },
+  {
+    id: "flat-world-debate",
+    concept: "Friedman vs Ghemawat: Does Distance Still Matter?",
+    chapter: "Strategy Ch 1",
+    hint: "Is the world really 'flat'? What does the evidence say?",
+    model: {
+      d: "Thomas Friedman (2005) argued the world is 'flat' — that technology and falling trade barriers are creating a homogeneous global marketplace. Pankaj Ghemawat countered that 'distance still matters' and firms consistently overestimate the ease of operating abroad.",
+      e: "Friedman identified 'ten flatteners' including the fall of the Berlin Wall, internet protocols, outsourcing, offshoring, and global supply chains. Ghemawat responded with empirical evidence: countries 5,000 miles apart trade only 20% as much as countries 1,000 miles apart. Trade is ten times more likely between former colonial partners. Ghemawat proposed two laws: the law of semi-globalisation (international interactions are significantly less intense than domestic ones) and the law of distance (cultural, administrative, geographic, and economic distance dampen international interactions — the CAGE framework).",
+      a: "Friedman's view is labelled 'hyper-globalist' (Dicken, 2007) and overly technological. Ghemawat's empirical evidence is strong, but his framework could understate the transformative potential of digital technologies. The truth likely lies between: globalisation is real but uneven, and firms ignoring distance do so at their peril. Dicken notes 'there are undoubtedly globalising forces at work, but we do not have a fully globalised world'.",
+      ex: "Rupert Murdoch's Star Television in Asia assumed Asian audiences would embrace English-language programming. Murdoch also publicly called satellite TV a threat to 'totalitarian regimes' — leading China to block Star TV entirely. This illustrates Ghemawat's point that administrative and cultural distance can derail even well-funded global expansions."
+    }
+  },
+  {
+    id: "systemic-risk",
+    concept: "Systemic Risk and the Butterfly Defect",
+    chapter: "Strategy Ch 1",
+    hint: "How does globalisation create systemic risks?",
+    model: {
+      d: "Systemic risk refers to adverse consequences arising from interconnectedness in the global economy, where small changes in one system can create major disruptions in seemingly unconnected systems — the 'butterfly effect'. Goldin and Mariathasan (2016) termed this 'The Butterfly Defect'.",
+      e: "In an interconnected world, risks cascade across borders: financial sector risks, supply chain disruptions, pandemics, ecological threats, and social inequality can all spread rapidly. Globalisation has turned interconnectedness into complex interdependence, creating uncertainty that businesses historically failed to factor into their planning.",
+      a: "The concept is powerful but raises the question of what to do about it. Willcocks argues systemic risk requires systemic thinking and systemic responses, but few organisations have built this into their strategy. Most businesses did not sufficiently factor environmental, human-made, and natural disasters into long-term planning. The 2020 crisis showed that even risks predicted years earlier (Goldin and Bill Gates warned of a pandemic as early as 2015) were largely ignored.",
+      ex: "The 2020 coronavirus pandemic accelerated from one region in China to 153,000 confirmed cases across 120+ countries in just weeks, with massive impacts on international business, logistics, and share prices — a clear demonstration of the 'butterfly defect' and the downsides of global interdependence."
+    }
+  },
+  {
+    id: "drivers-globalisation",
+    concept: "Drivers of Globalisation",
+    chapter: "Strategy Ch 1",
+    hint: "What two macro factors have driven globalisation since WWII?",
+    model: {
+      d: "The two primary macro drivers of globalisation are: (1) the decline in trade and investment barriers since World War II, and (2) technological change — specifically dramatic improvements in communication, information processing, and transportation (Willcocks, 2021a).",
+      e: "After WWII, advanced nations committed to removing barriers through GATT, reducing average tariffs from very high levels to as low as 4% (1.6% for manufactured goods by 2017). Simultaneously, the internet (from fewer than 1 million users in 1990 to 4.39 billion in 2019), containerisation (90% of world trade still goes by sea), and commercial aviation transformed the speed and cost of global business.",
+      a: "While these drivers are well-established, their effects are uneven. Technology adoption varies hugely across countries, sectors, and companies — creating a growing gulf between tech-embracers and laggards. Furthermore, the decline in trade barriers has partially reversed since 2016 with rising protectionism (e.g., US–China trade tensions). Drivers of globalisation can shift into reverse.",
+      ex: "Dell's globally dispersed production system exemplifies both drivers: when a customer orders online, the order is transmitted instantly to component suppliers worldwide (technological driver), who have real-time access to order flows and ship via inexpensive airfreight (reduced trade barriers). Dell also maintained a customer service operation in India — all impossible without both reduced barriers and technological advances."
+    }
+  },
+  {
+    id: "globalisation-debates",
+    concept: "The Globalisation Debates (For and Against)",
+    chapter: "Strategy Ch 1",
+    hint: "What are the four main areas of debate around globalisation?",
+    model: {
+      d: "The globalisation debates centre on four recurring areas of disagreement between proponents (e.g., Bhagwati, 2004) and critics: (1) jobs and income, (2) labour policies and the environment, (3) shifts in economic power, and (4) wealth distribution (Willcocks, 2021a).",
+      e: "On jobs: critics argue falling barriers allow companies to move jobs to low-wage nations; supporters claim free trade prompts efficient specialisation. On environment: critics say firms flee to countries with lax standards; advocates argue FDI encourages higher standards. On economic power: critics fear sovereignty shifts to bodies like WTO; supporters say these bodies serve collective interests. On wealth: critics point to a growing rich–poor gap; supporters blame domestic policies rather than globalisation itself.",
+      a: "Both sides present valid evidence. The debates have intensified with slowbalisation and rising populism. Notably, critics' concerns about job losses are now extended to the impact of automation on global sourcing — will repatriated jobs simply be automated? The debates are not purely academic; they directly influence government policies on trade, tariffs, and international business regulation.",
+      ex: "US clothing manufacturing shifted to countries like Honduras (wages under $0.50/hour vs $9/hour in the US), while service outsourcing moved to India and 120+ other locations. Critics cite this as evidence of job destruction; supporters argue it lowers consumer prices and allows the US to specialise in higher-value activities like technology."
+    }
+  },
+  {
+    id: "trade-theories",
+    concept: "International Trade Theories",
+    chapter: "Strategy Ch 1",
+    hint: "From mercantilism to strategic trade theory — what explains trade patterns?",
+    model: {
+      d: "International trade theories explain why countries trade and what patterns emerge. Key theories include: mercantilism (accumulate gold through exports), absolute advantage (Smith — specialise where most efficient), comparative advantage (Ricardo — specialise where relatively most efficient), factor endowments (Heckscher-Ohlin — export goods using locally abundant factors), product life cycle (Vernon), and strategic trade theory.",
+      e: "Ricardo's comparative advantage, refined by Heckscher-Ohlin's factor endowments theory, remains foundational: countries export goods that intensively use locally abundant factors (e.g., China historically exported labour-intensive textiles). Vernon's product life cycle added dynamism — products move from innovation in rich countries to standardised production in developing nations. Strategic trade theory argues some industries need government support to achieve first-mover advantages and economies of scale.",
+      a: "Classical theories paint a static picture. Vernon's theory has weakened because products are now often introduced simultaneously worldwide, and many innovations originate outside the USA. Porter's Diamond of Competitive Advantage (1990) was influential but criticised for ignoring national culture and overemphasising domestic conditions — Rugman and D'Cruz proposed a 'Double Diamond' for small open economies. No single theory fully explains modern trade patterns.",
+      ex: "Airbus received approximately US$18 billion in subsidies from four European governments to gain first-mover advantage against Boeing — illustrating strategic trade theory. Both firms then complained about each other's subsidies, with the result that subsidies likely cancelled out while consumers and taxpayers footed the bill."
+    }
+  },
+  {
+    id: "government-intervention",
+    concept: "Government Intervention in Trade",
+    chapter: "Strategy Ch 1",
+    hint: "What tools do governments use to intervene in markets?",
+    model: {
+      d: "Government intervention in trade refers to the various policy instruments governments use to influence what their citizens can buy from, or sell to, other countries. These include tariffs, subsidies, import quotas, voluntary export restraints, local content requirements, administrative trade policies, and antidumping measures (Willcocks, 2021a).",
+      e: "Tariffs (taxes on imports) raise costs of foreign goods and generate government revenue. Subsidies (cash grants, low-interest loans, tax breaks) help domestic producers compete. Import quotas directly restrict the quantity of goods imported. Administrative trade policies use bureaucratic rules to make importing difficult. Each tool has distinct effects on producers, consumers, and overall economic efficiency.",
+      a: "While governments argue intervention protects national security, jobs, infant industries, and the environment, economists generally agree that protectionism raises consumer prices and reduces overall economic efficiency. Retaliation and trade wars are common consequences. The debate intensified from 2016 with rising protectionism globally, and the 2020 crisis saw even more government intervention in economies worldwide.",
+      ex: "In 1981, Japan established voluntary export restraints on automobiles to avoid potentially higher US-imposed limits. The restraints earned Japanese producers an extra US$1 billion from higher prices, while US consumers paid more — demonstrating that trade barriers often benefit producers at consumers' expense."
+    }
+  },
+  {
+    id: "political-systems",
+    concept: "Political Systems: Totalitarianism vs Democracy",
+    chapter: "Strategy Ch 2",
+    hint: "How do political systems differ and why does this matter for international business?",
+    model: {
+      d: "A political system represents the rules of the game on how a country is governed politically. Totalitarianism is a system where one person or political party exercises absolute control over all spheres of life and opposing parties are forbidden. Democracy is a system in which government is by the people, exercised directly or through elected representatives (Willcocks, 2021a, Ch.2).",
+      e: "Totalitarianism takes four forms: communist (e.g., North Korea, Cuba), theocratic (e.g., Saudi Arabia, Iran — governed by religious principles), tribal (e.g., historical Zimbabwe under Mugabe), and right-wing (e.g., historical Latin American military dictatorships). Democracy varies by representation method (proportional vs first-past-the-post), direct vs indirect election, and degree of centralisation.",
+      a: "Political systems matter for international business because they set the rules and determine whose interests are served, influence how businesses can affect legislative processes (lobbying vs corruption), and determine how frequently rules change — a major source of political risk. Many countries blend democratic and totalitarian features (e.g., Russia retains elections but concentrates power centrally). In general, totalitarianism entails higher political risk due to instability.",
+      ex: "Robert Mugabe's ZANU-PF party subverted democratic institutions in Zimbabwe from 1980 until his death in 2019, creating a totalitarian tribal system. This political instability and unpredictable rule changes made Zimbabwe a high-risk environment for foreign businesses, illustrating why political systems directly affect investment decisions."
+    }
+  },
+  {
+    id: "economic-systems",
+    concept: "Economic Systems: Market, Command, and Mixed",
+    chapter: "Strategy Ch 2",
+    hint: "What types of economic systems exist and how do they affect business?",
+    model: {
+      d: "An economic system represents the rules of the game on how a country is governed economically. Three broad types exist: market economies (private ownership, supply-and-demand driven), command economies (government plans production, quantities, and prices), and mixed economies (elements of both) (Willcocks, 2021a, Ch.2).",
+      e: "In a market economy, governments encourage free competition and discourage monopolies (e.g., Hong Kong historically). In a command economy, businesses are state-owned and resources allocated centrally (e.g., North Korea). Mixed economies see government take control of vital industries while allowing private enterprise elsewhere. Hall and Soskice (2001) further distinguish between liberal market economies (UK, USA — coordination through market signals) and coordinated market economies (Germany, Japan — market signals plus other mechanisms like employee board representation).",
+      a: "Pure forms are rare. The 2008 crisis led to increased government intervention even in liberal market economies (e.g., the US government took an 80% share in AIG). The 2020 pandemic saw even more intervention worldwide. The varieties-of-capitalism view recognises that countries combine market and non-market mechanisms differently, shaped by history, culture, and resources. Most countries entered the 2020s as broadly market economies with varying degrees of non-market coordination.",
+      ex: "During the 2008 financial crisis, the US government took an 80% share in AIG to prevent collapse of the broader financial system — a dramatic state intervention in the world's most prominent liberal market economy. This demonstrates that even market economies resort to command-economy tools in crisis."
+    }
+  },
+  {
+    id: "institution-based-view",
+    concept: "Institution-Based View of International Business",
+    chapter: "Strategy Ch 2",
+    hint: "What are institutions and why do they matter for firms operating abroad?",
+    model: {
+      d: "The institution-based view (Peng, Wang and Jiang, 2008; Peng and Meyer, 2019) argues that a country's institutions — both formal (laws, regulations, rules) and informal (norms, values, ethics shaped by culture) — establish the 'rules of the game' for operating in that country.",
+      e: "The key functions of institutions are to reduce uncertainty, reduce transaction costs (Williamson, 1985 — the costs of doing business, including search, negotiation, and monitoring), and constrain opportunism ('self-interest seeking with guile'). Two core propositions: (1) managers rationally pursue interests within institutional constraints, and (2) where formal constraints fail, informal constraints play a larger role.",
+      a: "The framework is valuable because it directs attention beyond just market conditions to the rules governing business conduct. However, institutional transition (fundamental changes to formal and informal rules) creates both opportunities and risks — as seen in China, Poland, Russia, and Vietnam moving between central planning and market competition at different speeds. If transaction costs become prohibitively high in a country, firms may avoid trading there entirely.",
+      ex: "Doing business in the Middle East in 2021 — say in Egypt, UAE, Israel, Qatar, or Lebanon — illustrates institutional complexity. Each country has vastly different formal rules, and understanding the business context alone (let alone deciding what to do) is immensely challenging, demonstrating why institutional analysis is essential before market entry."
+    }
+  },
+  {
+    id: "legal-systems",
+    concept: "Legal Systems and International Business",
+    chapter: "Strategy Ch 2",
+    hint: "Why must international managers understand different legal systems?",
+    model: {
+      d: "A legal system represents the formal rules that regulate behaviour, along with the processes by which laws are enforced and grievances resolved. A country's laws regulate business practice, define how transactions are executed, and set down the rights and obligations of those involved (Willcocks, 2021a, Ch.2).",
+      e: "The legal system directly impacts the attractiveness of a country as a business investment or target market. It is strongly influenced by the political system — collectivistic, totalitarian states restrict private enterprise, while individualistic market economies support it. International managers must understand legal differences because they affect contracts, property rights, dispute resolution, and regulatory compliance across borders.",
+      a: "Legal systems vary enormously and can change rapidly with political transitions. Even countries with broadly similar legal traditions (e.g., common law countries like UK and USA) have significant differences in practice. The key risk for international businesses is that legal protections taken for granted domestically may not exist abroad, and enforcement mechanisms may be weak or politically influenced.",
+      ex: "Intellectual property piracy in China has been a persistent source of trade conflict. Many nations have threatened trade barriers against Chinese products unless IP protections improve. China initially responded with counter-threats before partially backing down — illustrating how differences in legal systems and enforcement create friction in international business."
+    }
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  🎮 APP ENGINE — You don't need to edit below this line
+// ═══════════════════════════════════════════════════════════════
+
+const LEVELS = [
+  { xp: 0, name: "Novice" },
+  { xp: 100, name: "Apprentice" },
+  { xp: 250, name: "Scholar" },
+  { xp: 500, name: "Strategist" },
+  { xp: 800, name: "Analyst" },
+  { xp: 1200, name: "Distinction Hunter" }
+];
+
+// ── State ──
+let state = loadState();
+let currentConceptId = null;
+let currentScores = { d: null, e: null, a: null, ex: null };
+
+function defaultState() {
+  return {
+    xp: 0,
+    completed: {},  // { conceptId: { d, e, a, ex, total, date } }
+    lastDate: null,
+    streak: 0
+  };
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('mn1178_quest');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return defaultState();
+}
+
+function saveState() {
+  localStorage.setItem('mn1178_quest', JSON.stringify(state));
+}
+
+// ── Streak ──
+function updateStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.lastDate === today) return;
+
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (state.lastDate === yesterday) {
+    state.streak++;
+  } else if (state.lastDate !== today) {
+    state.streak = 1;
+  }
+  state.lastDate = today;
+  saveState();
+}
+
+// ── Level ──
+function getLevel(xp) {
+  let level = LEVELS[0];
+  let next = LEVELS[1];
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].xp) {
+      level = LEVELS[i];
+      next = LEVELS[i + 1] || null;
+      break;
+    }
+  }
+  return { level, next, num: LEVELS.indexOf(level) + 1 };
+}
+
+// ── Render Stats ──
+function renderStats() {
+  const doneCount = Object.keys(state.completed).length;
+  document.getElementById('totalXp').textContent = state.xp;
+  document.getElementById('streak').textContent = state.streak;
+  document.getElementById('doneCount').textContent = `${doneCount}/${CONCEPTS.length}`;
+
+  const { level, next, num } = getLevel(state.xp);
+  document.getElementById('levelLabel').textContent = `Level ${num} — ${level.name}`;
+
+  if (next) {
+    const progress = ((state.xp - level.xp) / (next.xp - level.xp)) * 100;
+    document.getElementById('xpToNext').textContent = `${state.xp} / ${next.xp} XP`;
+    document.getElementById('xpBarFill').style.width = `${Math.min(progress, 100)}%`;
+  } else {
+    document.getElementById('xpToNext').textContent = `${state.xp} XP — MAX LEVEL`;
+    document.getElementById('xpBarFill').style.width = '100%';
+  }
+}
+
+// ── Render Topics ──
+function renderTopics() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+
+  CONCEPTS.forEach(c => {
+    const done = state.completed[c.id];
+    const card = document.createElement('div');
+    card.className = `topic-card ${done ? 'completed' : ''}`;
+    card.innerHTML = `
+      <div class="topic-chapter">${c.chapter}</div>
+      <div class="topic-name">${c.concept}</div>
+      <div class="topic-detail">${c.hint}</div>
+      <div class="topic-badge ${done ? 'done' : 'todo'}">${done ? '✓' : '→'}</div>
+    `;
+    card.addEventListener('click', () => openDeae(c.id));
+    grid.appendChild(card);
+  });
+}
+
+// ── Render Progress ──
+function renderProgress() {
+  const list = document.getElementById('progressList');
+  list.innerHTML = '';
+
+  CONCEPTS.forEach(c => {
+    const done = state.completed[c.id];
+    const item = document.createElement('div');
+    item.className = `progress-item ${done ? 'p-done' : 'p-todo'}`;
+
+    let stars = '';
+    let scoreText = 'Not attempted';
+    if (done) {
+      const total = done.total;
+      const starCount = total >= 7 ? 3 : total >= 5 ? 2 : total >= 3 ? 1 : 0;
+      stars = '★'.repeat(starCount) + '☆'.repeat(3 - starCount);
+      scoreText = `${total}/8 — D:${done.d} E:${done.e} A:${done.a} Ex:${done.ex}`;
+    }
+
+    item.innerHTML = `
+      <div class="p-icon">${done ? '✓' : '·'}</div>
+      <div class="p-text">
+        <div class="p-name">${c.concept}</div>
+        <div class="p-score">${scoreText}</div>
+      </div>
+      <div class="p-stars">${stars}</div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+// ── Open DEAE Trainer ──
+function openDeae(conceptId) {
+  currentConceptId = conceptId;
+  currentScores = { d: null, e: null, a: null, ex: null };
+
+  const concept = CONCEPTS.find(c => c.id === conceptId);
+  document.getElementById('conceptName').textContent = concept.concept;
+  document.getElementById('conceptHint').textContent = concept.hint;
+
+  // Set model answers
+  document.getElementById('modelD').textContent = concept.model.d;
+  document.getElementById('modelE').textContent = concept.model.e;
+  document.getElementById('modelA').textContent = concept.model.a;
+  document.getElementById('modelEx').textContent = concept.model.ex;
+
+  // Clear user inputs
+  document.getElementById('userD').value = '';
+  document.getElementById('userE').value = '';
+  document.getElementById('userA').value = '';
+  document.getElementById('userEx').value = '';
+
+  // Hide reveal sections
+  document.getElementById('modelAnswer').classList.remove('visible');
+  document.getElementById('selfScore').classList.remove('visible');
+
+  // Reset score buttons
+  document.querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+
+  // Show DEAE screen
+  showScreen('deae');
+}
+
+// ── Screen Navigation ──
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`).classList.add('active');
+
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.screen === name);
+  });
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── Event Listeners ──
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const screen = tab.dataset.screen;
+    showScreen(screen);
+    if (screen === 'progress') renderProgress();
+  });
+});
+
+document.getElementById('btnBack').addEventListener('click', () => {
+  showScreen('topics');
+  renderTopics();
+});
+
+document.getElementById('btnReveal').addEventListener('click', () => {
+  document.getElementById('modelAnswer').classList.add('visible');
+  document.getElementById('btnReveal').style.display = 'none';
+  document.getElementById('modelAnswer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.getElementById('btnScore').addEventListener('click', () => {
+  document.getElementById('selfScore').classList.add('visible');
+  document.getElementById('selfScore').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// Score button selection
+document.querySelectorAll('.score-buttons').forEach(group => {
+  group.querySelectorAll('.score-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = group.dataset.cat;
+      const val = parseInt(btn.dataset.val);
+      currentScores[cat] = val;
+
+      group.querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+});
+
+// Submit score
+document.getElementById('btnSubmitScore').addEventListener('click', () => {
+  if (Object.values(currentScores).some(v => v === null)) {
+    showToast('Rate all 4 elements first!');
+    return;
+  }
+
+  const total = currentScores.d + currentScores.e + currentScores.a + currentScores.ex;
+  const xpEarned = total * 5 + 10; // 10 base + 5 per point
+
+  state.completed[currentConceptId] = {
+    d: currentScores.d,
+    e: currentScores.e,
+    a: currentScores.a,
+    ex: currentScores.ex,
+    total: total,
+    date: new Date().toISOString()
+  };
+
+  state.xp += xpEarned;
+  updateStreak();
+  saveState();
+  renderStats();
+
+  showToast(`+${xpEarned} XP earned! (${total}/8)`);
+
+  // Re-show reveal button for next time
+  document.getElementById('btnReveal').style.display = '';
+
+  // Go back to topics after short delay
+  setTimeout(() => {
+    showScreen('topics');
+    renderTopics();
+  }, 1500);
+});
+
+// Reset
+document.getElementById('btnReset').addEventListener('click', () => {
+  if (confirm('Reset ALL progress? This cannot be undone.')) {
+    state = defaultState();
+    saveState();
+    renderStats();
+    renderTopics();
+    renderProgress();
+    showToast('Progress reset');
+  }
+});
+
+// ── Init ──
+renderStats();
+renderTopics();
+</script>
+
+</body>
+</html>
